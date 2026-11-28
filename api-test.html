@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Future Home API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, button, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .response {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .token-display {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .tabs {
+            display: flex;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .tab.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Future Home API Test Interface</h1>
+
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('auth')">Authentication</div>
+        <div class="tab" onclick="showTab('houses')">House Management</div>
+        <div class="tab" onclick="showTab('search')">House Search</div>
+    </div>
+
+    <!-- Authentication Tab -->
+    <div id="auth" class="tab-content active">
+        <div class="container">
+            <h2>Authentication</h2>
+            
+            <div id="currentToken" class="token-display" style="display: none;">
+                <strong>Current Token:</strong>
+                <div id="tokenValue"></div>
+            </div>
+
+            <div class="grid">
+                <div>
+                    <h3>Register</h3>
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" id="regFirstName" value="John">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" id="regLastName" value="Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="regEmail" value="john.doe@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password:</label>
+                        <input type="password" id="regPassword" value="password123">
+                    </div>
+                    <button onclick="register()">Register</button>
+                </div>
+
+                <div>
+                    <h3>Login</h3>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="loginEmail" value="admin@futurehome.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password:</label>
+                        <input type="password" id="loginPassword" value="admin123">
+                    </div>
+                    <button onclick="login()">Login</button>
+                </div>
+            </div>
+
+            <div id="authResponse" class="response" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- House Management Tab -->
+    <div id="houses" class="tab-content">
+        <div class="container">
+            <h2>House Management</h2>
+            
+            <div class="grid">
+                <div>
+                    <h3>Get All Houses</h3>
+                    <div class="form-group">
+                        <label>Page:</label>
+                        <input type="number" id="housesPage" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Size:</label>
+                        <input type="number" id="housesSize" value="10">
+                    </div>
+                    <button onclick="getAllHouses()">Get Houses</button>
+                </div>
+
+                <div>
+                    <h3>Get House by ID</h3>
+                    <div class="form-group">
+                        <label>House ID:</label>
+                        <input type="number" id="houseId" value="1">
+                    </div>
+                    <button onclick="getHouseById()">Get House</button>
+                </div>
+            </div>
+
+            <div>
+                <h3>Create New House</h3>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label>Title:</label>
+                            <input type="text" id="createTitle" value="Test Modern Villa">
+                        </div>
+                        <div class="form-group">
+                            <label>Description:</label>
+                            <textarea id="createDescription">A beautiful modern villa with all amenities.</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Property Type:</label>
+                            <select id="createPropertyType" style="width: 100%; padding: 10px;">
+                                <option value="VILLA">Villa</option>
+                                <option value="CONDO">Condo</option>
+                                <option value="TOWNHOUSE">Townhouse</option>
+                                <option value="SINGLE_FAMILY">Single Family</option>
+                                <option value="DUPLEX">Duplex</option>
+                                <option value="STUDIO">Studio</option>
+                                <option value="APARTMENT">Apartment</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Base Price:</label>
+                            <input type="number" id="createBasePrice" value="850000">
+                        </div>
+                        <div class="form-group">
+                            <label>Bedrooms:</label>
+                            <input type="number" id="createBedrooms" value="3">
+                        </div>
+                        <div class="form-group">
+                            <label>Bathrooms:</label>
+                            <input type="number" step="0.5" id="createBathrooms" value="2.5">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label>Square Feet:</label>
+                            <input type="number" id="createSquareFeet" value="2200">
+                        </div>
+                        <div class="form-group">
+                            <label>Address Line 1:</label>
+                            <input type="text" id="createAddress1" value="123 Test Street">
+                        </div>
+                        <div class="form-group">
+                            <label>City:</label>
+                            <input type="text" id="createCity" value="San Francisco">
+                        </div>
+                        <div class="form-group">
+                            <label>State:</label>
+                            <input type="text" id="createState" value="California">
+                        </div>
+                        <div class="form-group">
+                            <label>Country:</label>
+                            <input type="text" id="createCountry" value="United States">
+                        </div>
+                        <div class="form-group">
+                            <label>Postal Code:</label>
+                            <input type="text" id="createPostalCode" value="94102">
+                        </div>
+                    </div>
+                </div>
+                <button onclick="createHouse()">Create House</button>
+            </div>
+
+            <div id="houseResponse" class="response" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- House Search Tab -->
+    <div id="search" class="tab-content">
+        <div class="container">
+            <h2>House Search & Statistics</h2>
+            
+            <div class="grid">
+                <div>
+                    <h3>Get Featured Houses</h3>
+                    <div class="form-group">
+                        <label>Limit:</label>
+                        <input type="number" id="featuredLimit" value="5">
+                    </div>
+                    <button onclick="getFeaturedHouses()">Get Featured</button>
+                </div>
+
+                <div>
+                    <h3>Get Recent Houses</h3>
+                    <div class="form-group">
+                        <label>Limit:</label>
+                        <input type="number" id="recentLimit" value="5">
+                    </div>
+                    <button onclick="getRecentHouses()">Get Recent</button>
+                </div>
+            </div>
+
+            <div>
+                <h3>Search Houses</h3>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label>Property Type:</label>
+                            <select id="searchPropertyType" style="width: 100%; padding: 10px;">
+                                <option value="">All Types</option>
+                                <option value="VILLA">Villa</option>
+                                <option value="CONDO">Condo</option>
+                                <option value="TOWNHOUSE">Townhouse</option>
+                                <option value="SINGLE_FAMILY">Single Family</option>
+                                <option value="DUPLEX">Duplex</option>
+                                <option value="STUDIO">Studio</option>
+                                <option value="APARTMENT">Apartment</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Min Price:</label>
+                            <input type="number" id="searchMinPrice" placeholder="e.g. 100000">
+                        </div>
+                        <div class="form-group">
+                            <label>Max Price:</label>
+                            <input type="number" id="searchMaxPrice" placeholder="e.g. 1000000">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label>City:</label>
+                            <input type="text" id="searchCity" placeholder="e.g. Miami">
+                        </div>
+                        <div class="form-group">
+                            <label>State:</label>
+                            <input type="text" id="searchState" placeholder="e.g. Florida">
+                        </div>
+                        <div class="form-group">
+                            <label>Min Bedrooms:</label>
+                            <input type="number" id="searchBedrooms" placeholder="e.g. 2">
+                        </div>
+                    </div>
+                </div>
+                <button onclick="searchHouses()">Search Houses</button>
+            </div>
+
+            <div>
+                <h3>Statistics</h3>
+                <div class="grid">
+                    <div>
+                        <button onclick="getPriceStatistics()">Get Price Statistics</button>
+                    </div>
+                    <div>
+                        <button onclick="getPropertyTypeStatistics()">Get Property Type Stats</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="searchResponse" class="response" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8081/api/v1';
+        let authToken = null;
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function setAuthToken(token) {
+            authToken = token;
+            document.getElementById('currentToken').style.display = 'block';
+            document.getElementById('tokenValue').textContent = token;
+        }
+
+        function showResponse(elementId, response, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `response ${isError ? 'error' : 'success'}`;
+            element.textContent = JSON.stringify(response, null, 2);
+        }
+
+        async function register() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        firstName: document.getElementById('regFirstName').value,
+                        lastName: document.getElementById('regLastName').value,
+                        email: document.getElementById('regEmail').value,
+                        password: document.getElementById('regPassword').value
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok && data.token) {
+                    setAuthToken(data.token);
+                    showResponse('authResponse', data);
+                } else {
+                    showResponse('authResponse', data, true);
+                }
+            } catch (error) {
+                showResponse('authResponse', { error: error.message }, true);
+            }
+        }
+
+        async function login() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value,
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok && data.token) {
+                    setAuthToken(data.token);
+                    showResponse('authResponse', data);
+                } else {
+                    showResponse('authResponse', data, true);
+                }
+            } catch (error) {
+                showResponse('authResponse', { error: error.message }, true);
+            }
+        }
+
+        async function getAllHouses() {
+            try {
+                const page = document.getElementById('housesPage').value;
+                const size = document.getElementById('housesSize').value;
+                
+                const response = await fetch(`${API_BASE}/houses?page=${page}&size=${size}`, {
+                    headers: authToken ? { 'Authorization': `Bearer ${authToken}` } : {}
+                });
+
+                const data = await response.json();
+                showResponse('houseResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('houseResponse', { error: error.message }, true);
+            }
+        }
+
+        async function getHouseById() {
+            try {
+                const houseId = document.getElementById('houseId').value;
+                
+                const response = await fetch(`${API_BASE}/houses/${houseId}`, {
+                    headers: authToken ? { 'Authorization': `Bearer ${authToken}` } : {}
+                });
+
+                const data = await response.json();
+                showResponse('houseResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('houseResponse', { error: error.message }, true);
+            }
+        }
+
+        async function createHouse() {
+            if (!authToken) {
+                showResponse('houseResponse', { error: 'Please login first' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/houses`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        title: document.getElementById('createTitle').value,
+                        description: document.getElementById('createDescription').value,
+                        propertyType: document.getElementById('createPropertyType').value,
+                        basePrice: parseFloat(document.getElementById('createBasePrice').value),
+                        bedrooms: parseInt(document.getElementById('createBedrooms').value),
+                        bathrooms: parseFloat(document.getElementById('createBathrooms').value),
+                        squareFeet: parseInt(document.getElementById('createSquareFeet').value),
+                        addressLine1: document.getElementById('createAddress1').value,
+                        city: document.getElementById('createCity').value,
+                        state: document.getElementById('createState').value,
+                        country: document.getElementById('createCountry').value,
+                        postalCode: document.getElementById('createPostalCode').value
+                    })
+                });
+
+                const data = await response.json();
+                showResponse('houseResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('houseResponse', { error: error.message }, true);
+            }
+        }
+
+        async function getFeaturedHouses() {
+            try {
+                const limit = document.getElementById('featuredLimit').value;
+                
+                const response = await fetch(`${API_BASE}/houses/featured?limit=${limit}`, {
+                    headers: authToken ? { 'Authorization': `Bearer ${authToken}` } : {}
+                });
+
+                const data = await response.json();
+                showResponse('searchResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('searchResponse', { error: error.message }, true);
+            }
+        }
+
+        async function getRecentHouses() {
+            try {
+                const limit = document.getElementById('recentLimit').value;
+                
+                const response = await fetch(`${API_BASE}/houses/recent?limit=${limit}`, {
+                    headers: authToken ? { 'Authorization': `Bearer ${authToken}` } : {}
+                });
+
+                const data = await response.json();
+                showResponse('searchResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('searchResponse', { error: error.message }, true);
+            }
+        }
+
+        async function searchHouses() {
+            try {
+                const params = new URLSearchParams();
+                
+                const propertyType = document.getElementById('searchPropertyType').value;
+                if (propertyType) params.append('propertyType', propertyType);
+                
+                const minPrice = document.getElementById('searchMinPrice').value;
+                if (minPrice) params.append('minPrice', minPrice);
+                
+                const maxPrice = document.getElementById('searchMaxPrice').value;
+                if (maxPrice) params.append('maxPrice', maxPrice);
+                
+                const city = document.getElementById('searchCity').value;
+                if (city) params.append('city', city);
+                
+                const state = document.getElementById('searchState').value;
+                if (state) params.append('state', state);
+                
+                const bedrooms = document.getElementById('searchBedrooms').value;
+                if (bedrooms) params.append('bedrooms', bedrooms);
+                
+                const response = await fetch(`${API_BASE}/houses/search?${params.toString()}`, {
+                    headers: authToken ? { 'Authorization': `Bearer ${authToken}` } : {}
+                });
+
+                const data = await response.json();
+                showResponse('searchResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('searchResponse', { error: error.message }, true);
+            }
+        }
+
+        async function getPriceStatistics() {
+            try {
+                const response = await fetch(`${API_BASE}/houses/statistics/prices`, {
+                    headers: authToken ? { 'Authorization': `Bearer ${authToken}` } : {}
+                });
+
+                const data = await response.json();
+                showResponse('searchResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('searchResponse', { error: error.message }, true);
+            }
+        }
+
+        async function getPropertyTypeStatistics() {
+            try {
+                const response = await fetch(`${API_BASE}/houses/statistics/property-types`, {
+                    headers: authToken ? { 'Authorization': `Bearer ${authToken}` } : {}
+                });
+
+                const data = await response.json();
+                showResponse('searchResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('searchResponse', { error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+</html>
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Future Home API Test</h1>
+        
+        <h2>User Registration</h2>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="firstName">First Name:</label>
+                <input type="text" id="firstName" name="firstName" required>
+            </div>
+            <div class="form-group">
+                <label for="lastName">Last Name:</label>
+                <input type="text" id="lastName" name="lastName" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone (Optional):</label>
+                <input type="tel" id="phone" name="phone">
+            </div>
+            <button type="submit">Register</button>
+        </form>
+
+        <h2>User Login</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginEmail">Email:</label>
+                <input type="email" id="loginEmail" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password:</label>
+                <input type="password" id="loginPassword" name="password" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+
+        <h2>Test Backend Connection</h2>
+        <button id="connectionTest">Test Connection</button>
+
+        <div id="response" class="response" style="display: none;"></div>
+    </div>
+
+    <script>
+        function showResponse(message, type = 'info') {
+            const responseDiv = document.getElementById('response');
+            responseDiv.className = 'response ' + type;
+            responseDiv.textContent = message;
+            responseDiv.style.display = 'block';
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                firstName: formData.get('firstName'),
+                lastName: formData.get('lastName'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                phone: formData.get('phone') || undefined
+            };
+
+            try {
+                showResponse('Registering user...', 'info');
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.text();
+                
+                if (response.ok) {
+                    showResponse(`Registration successful!\n\nResponse: ${result}`, 'success');
+                } else {
+                    showResponse(`Registration failed (${response.status}):\n\n${result}`, 'error');
+                }
+            } catch (error) {
+                showResponse(`Network error: ${error.message}`, 'error');
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                email: formData.get('email'),
+                password: formData.get('password')
+            };
+
+            try {
+                showResponse('Logging in...', 'info');
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.text();
+                
+                if (response.ok) {
+                    showResponse(`Login successful!\n\nResponse: ${result}`, 'success');
+                } else {
+                    showResponse(`Login failed (${response.status}):\n\n${result}`, 'error');
+                }
+            } catch (error) {
+                showResponse(`Network error: ${error.message}`, 'error');
+            }
+        });
+
+        document.getElementById('connectionTest').addEventListener('click', async () => {
+            try {
+                showResponse('Testing connection with registration attempt...', 'info');
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        firstName: 'Connection',
+                        lastName: 'Test',
+                        email: 'connection-test@example.com',
+                        password: 'password123'
+                    })
+                });
+
+                const result = await response.text();
+                
+                if (response.ok) {
+                    showResponse(`✅ Backend connection successful!\n\nServer is running and responding correctly.\n\nTest user created with email: connection-test@example.com`, 'success');
+                } else if (response.status === 400) {
+                    showResponse(`✅ Backend connection successful!\n\nServer is running (got validation error as expected for duplicate registration).\n\nResponse: ${result}`, 'success');
+                } else {
+                    showResponse(`Backend responding but with error (${response.status}):\n\n${result}`, 'error');
+                }
+            } catch (error) {
+                showResponse(`❌ Backend connection failed: ${error.message}`, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

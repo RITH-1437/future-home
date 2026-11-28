@@ -1,0 +1,53 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.DS_Store
+dist
+dist-ssr
+coverage
+*.local
+.env
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Java / Maven
+target/
+*.class
+backend/logs/
+**/java-upgrade/**/logs/
+mvn_log.txt
+build_output.txt
+
+# Local debug output
+ts_errors.txt
+type_check_errors*.txt
+
+# Secrets: never commit
+.env
+.env.*
+!.env*.example
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+# Admin seed/fix scripts contain a plaintext admin password
+backend/insert_admin.sql
+backend/update_admin.sql
+backend/fix_admin_password.sql
+backend/generate_bcrypt_12.java
+HashGen.java

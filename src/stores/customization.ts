@@ -41,7 +41,7 @@ export const useCustomizationStore = defineStore('customization', () => {
     }
   })
 
-  const initCustomization = (houseId: number, price: number) => {
+  const initCustomization = (_houseId: number, price: number) => {
     basePrice.value = price
     selectedFeatures.value = []
   }

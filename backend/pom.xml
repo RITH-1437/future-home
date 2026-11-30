@@ -254,9 +254,9 @@
                 <artifactId>flyway-maven-plugin</artifactId>
                 <version>10.8.1</version>
                 <configuration>
-                    <url>jdbc:postgresql://localhost:5432/future_home</url>
-                    <user>springuser</user>
-                    <password>springpass</password>
+                    <url>jdbc:postgresql://${env.DB_HOST:localhost}:${env.DB_PORT:5432}/${env.DB_NAME:future_home}</url>
+                    <user>${env.DB_USERNAME}</user>
+                    <password>${env.DB_PASSWORD}</password>
                 </configuration>
             </plugin>
             
@@ -264,7 +264,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.11</version>
+                <version>0.8.14</version>
                 <executions>
                     <execution>
                         <goals>

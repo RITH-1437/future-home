@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
 import { ref, computed } from 'vue'
 
 const authStore = useAuthStore()
 const themeStore = useThemeStore()
-const route = useRoute()
 const isMobileMenuOpen = ref(false)
 
 const handleLogout = async () => {

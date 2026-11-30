@@ -348,14 +348,14 @@ const loadModel = async (url: string) => {
     })
 
     model = gltf.scene
-    model.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        child.castShadow = true
-        child.receiveShadow = true
-      }
-    })
-
     if (model) {
+      model.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          child.castShadow = true
+          child.receiveShadow = true
+        }
+      })
+
       // Scale and position the model
       const box = new THREE.Box3().setFromObject(model)
       const size = box.getSize(new THREE.Vector3())
@@ -649,11 +649,6 @@ watch(() => props.modelUrl, (newUrl) => {
   if (newUrl && scene) {
     loadModel(newUrl)
   }
-})
-
-// Computed properties
-const isFullscreen = computed(() => {
-  return document.fullscreenElement === canvasContainer.value
 })
 </script>
 

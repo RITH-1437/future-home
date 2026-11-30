@@ -307,7 +307,7 @@ interface Props {
   rooms: Array<{ id: string; name: string }>
 }
 
-const _props = defineProps<Props>()
+defineProps<Props>()
 
 // Emits
 const emit = defineEmits<{

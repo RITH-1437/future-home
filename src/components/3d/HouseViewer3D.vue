@@ -214,8 +214,7 @@ const currentViewMode = ref('default')
 const isDragging = ref(false)
 const isFullscreen = ref(false)
 
-// Window size
-const { width, height } = useWindowSize()
+// Fullscreen helper
 const { toggle: toggleFullscreen } = useFullscreen(containerRef)
 
 // View modes

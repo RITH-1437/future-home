@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { MaterialLibrary, type MaterialOption, type CustomizationState } from './MaterialLibrary'
-import { ProceduralHouseGenerator } from './ProceduralHouseGenerator'
 
 export interface CustomizationChange {
   id: string
@@ -14,7 +13,6 @@ export interface CustomizationChange {
 }
 
 export class RealTimeCustomizer {
-  private scene: THREE.Scene
   private houseModel: THREE.Group
   private materialLibrary: MaterialLibrary
   private customizationState: CustomizationState
@@ -26,12 +24,11 @@ export class RealTimeCustomizer {
   private renderer: THREE.WebGLRenderer
 
   constructor(
-    scene: THREE.Scene,
+    _scene: THREE.Scene,
     houseModel: THREE.Group,
     camera: THREE.Camera,
     renderer: THREE.WebGLRenderer
   ) {
-    this.scene = scene
     this.houseModel = houseModel
     this.camera = camera
     this.renderer = renderer

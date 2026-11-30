@@ -304,7 +304,11 @@ let realTimeCustomizer: RealTimeCustomizer | null = null
 const houseId = computed(() => parseInt(route.params.id as string))
 
 // Customization modes
-const customizationModes = [
+const customizationModes: Array<{
+  id: 'materials' | 'furniture' | 'lighting' | 'layout' | 'cost' | 'history' | 'presets' | 'comparison'
+  name: string
+  icon: string
+}> = [
   { id: 'materials', name: 'Materials', icon: '🎨' },
   { id: 'furniture', name: 'Furniture', icon: '🛋️' },
   { id: 'lighting', name: 'Lighting', icon: '💡' },
@@ -524,39 +528,17 @@ const resetCustomization = () => {
   }
 }
 
-const jumpToChange = (changeId: string) => {
-  // Jump to specific point in history
-  console.log('Jump to change:', changeId)
-}
-
-const undoChange = (changeId?: string) => {
+const undoChange = (_changeId?: string) => {
   if (historyIndex.value > 0) {
     historyIndex.value--
     // Apply previous state
   }
 }
 
-const redoChange = (changeId?: string) => {
+const redoChange = (_changeId?: string) => {
   if (historyIndex.value < customizationHistory.value.length - 1) {
     historyIndex.value++
     // Apply next state
-  }
-}
-
-const loadPreset = (preset: any) => {
-  if (!realTimeCustomizer) return
-  
-  loading.value = true
-  loadingMessage.value = 'Loading preset...'
-  
-  try {
-    realTimeCustomizer.loadCustomizationState(preset.state)
-    customizationState.value = preset.state
-    showPresets.value = false
-  } catch (error) {
-    console.error('Failed to load preset:', error)
-  } finally {
-    loading.value = false
   }
 }
 

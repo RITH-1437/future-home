@@ -329,7 +329,7 @@ export class ThreeSceneManager {
     })
 
     // Front windows
-    const positions = [
+    const positions: Array<{ pos: [number, number, number]; rot: [number, number, number] }> = [
       { pos: [-4, 4, 6.1], rot: [0, 0, 0] },
       { pos: [4, 4, 6.1], rot: [0, 0, 0] },
       { pos: [8.1, 4, 2], rot: [0, Math.PI / 2, 0] },

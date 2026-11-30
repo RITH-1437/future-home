@@ -51,7 +51,7 @@
           </button>
           <div v-if="house">
             <h1 class="text-xl font-bold">{{ house.title }}</h1>
-            <p class="text-sm text-gray-300">{{ house.location }}</p>
+            <p class="text-sm text-gray-300">{{ [house.city, house.state].filter(Boolean).join(', ') }}</p>
           </div>
         </div>
 
@@ -230,10 +230,10 @@ const house = computed(() => houseStore.currentHouse)
 const modelUrl = computed(() => {
   // In a real app, this would come from the backend
   // For now, we'll use a sample URL or fallback to procedural generation
-  return house.value?.model3dUrl || ''
+  return house.value?.modelUrl || ''
 })
 
-const viewModes = [
+const viewModes: Array<{ id: 'explore' | 'walkthrough' | 'presentation'; label: string; icon: string }> = [
   { id: 'explore', label: 'Explore', icon: '🔍' },
   { id: 'walkthrough', label: 'Walkthrough', icon: '🚶' },
   { id: 'presentation', label: 'Presentation', icon: '📊' }

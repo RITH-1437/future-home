@@ -20,8 +20,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
-// removed redundant class-level mapping
-@CrossOrigin(origins = "*")
 public class PresetController {
 
     @Autowired

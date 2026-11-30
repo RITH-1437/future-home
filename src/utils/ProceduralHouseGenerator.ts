@@ -29,11 +29,9 @@ export interface FurnitureConfig {
 }
 
 export class ProceduralHouseGenerator {
-  private scene: THREE.Scene
   private materials: { [key: string]: THREE.Material }
 
-  constructor(scene: THREE.Scene) {
-    this.scene = scene
+  constructor(_scene: THREE.Scene) {
     this.materials = this.createMaterials()
   }
 
@@ -112,8 +110,7 @@ export class ProceduralHouseGenerator {
       depth = 12,
       height = 6,
       floors = 1,
-      roofType = 'gabled',
-      style = 'modern'
+      roofType = 'gabled'
     } = config
 
     // Create foundation
@@ -247,7 +244,7 @@ export class ProceduralHouseGenerator {
     return walls
   }
 
-  private createOpenings(width: number, depth: number, height: number, y: number): THREE.Group {
+  private createOpenings(width: number, depth: number, _height: number, y: number): THREE.Group {
     const openings = new THREE.Group()
     openings.name = 'Openings'
 
@@ -419,7 +416,7 @@ export class ProceduralHouseGenerator {
     return room
   }
 
-  private createBasicFurniture(width: number, depth: number, height: number): THREE.Group {
+  private createBasicFurniture(_width: number, _depth: number, _height: number): THREE.Group {
     const furniture = new THREE.Group()
     furniture.name = 'BasicFurniture'
 

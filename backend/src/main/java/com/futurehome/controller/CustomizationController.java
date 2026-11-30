@@ -25,8 +25,6 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-// removed redundant class-level mapping
-@CrossOrigin(origins = "*")
 public class CustomizationController {
 
     @Autowired

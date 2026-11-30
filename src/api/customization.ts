@@ -6,14 +6,6 @@ import {
   CustomizationHistoryItem 
 } from '../types/3d'
 
-// Response wrapper interface
-interface ApiResponse<T> {
-  success: boolean
-  data?: T
-  message?: string
-  error?: string
-}
-
 // Customization API service
 export class CustomizationAPI {
   private handleResponse<T>(response: any): T {

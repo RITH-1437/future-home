@@ -4,13 +4,11 @@ import { useRoute, useRouter } from 'vue-router'
 import MainLayout from '@/components/layouts/MainLayout.vue'
 import { useCustomizationStore } from '@/stores/customization'
 import { useInstallmentStore } from '@/stores/installment'
-import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
 const router = useRouter()
 const customizationStore = useCustomizationStore()
 const installmentStore = useInstallmentStore()
-const authStore = useAuthStore()
 
 const paymentOption = ref<'full' | 'installment'>('installment')
 const agreedToTerms = ref(false)

@@ -355,7 +355,7 @@ export class MaterialLibrary {
 
   public dispose(): void {
     // Clean up textures and materials if needed
-    this.materials.forEach(materialOption => {
+    this.materials.forEach(_materialOption => {
       // Dispose any loaded textures
       // This would be implemented when textures are actually loaded
     })

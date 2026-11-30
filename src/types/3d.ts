@@ -110,7 +110,11 @@ export interface ComparisonSnapshot {
   imageUrl: string
   timestamp: number
   cost: number
-  timestamp: number
+  stats?: {
+    materialsCount?: number
+    furnitureCount?: number
+    lightsCount?: number
+  }
 }
 
 // Customization data structure

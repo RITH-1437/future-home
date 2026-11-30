@@ -22,16 +22,13 @@ public class WebConfig implements WebMvcConfigurer {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         
-        // Allow specific origins including null for file:// protocol
+        // Allow local dev and production origins
         configuration.setAllowedOriginPatterns(Arrays.asList(
             "http://localhost:*",
             "https://localhost:*", 
             "https://futurehome.com",
             "https://*.futurehome.com"
         ));
-        
-        // Allow null origin for development (file:// protocol)
-        configuration.setAllowedOrigins(Arrays.asList("null"));
         
         // Allow specific methods
         configuration.setAllowedMethods(Arrays.asList(

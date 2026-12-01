@@ -54,36 +54,36 @@ const handleSubmit = async () => {
             
             <form @submit.prevent="handleSubmit" class="space-y-4">
               <!-- Success Message -->
-              <div v-if="success" class="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-600 dark:text-green-400 px-4 py-3 rounded-lg">
+              <div v-if="success" role="status" aria-live="polite" class="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 px-4 py-3 rounded-lg">
                 Message sent successfully! We'll get back to you soon.
               </div>
 
               <!-- Error Message -->
-              <div v-if="error" class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 px-4 py-3 rounded-lg">
+              <div v-if="error" role="alert" class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg">
                 {{ error }}
               </div>
 
               <div>
-                <label class="block text-sm font-medium mb-2 dark:text-gray-200 text-gray-700">Your Name</label>
-                <input v-model="form.name" type="text" class="input-field" />
+                <label for="contact-name" class="block text-sm font-medium mb-2 dark:text-gray-200 text-gray-700">Your Name</label>
+                <input id="contact-name" v-model="form.name" type="text" autocomplete="name" required class="input-field" />
               </div>
 
               <div>
-                <label class="block text-sm font-medium mb-2 dark:text-gray-200 text-gray-700">Email Address</label>
-                <input v-model="form.email" type="email" class="input-field" />
+                <label for="contact-email" class="block text-sm font-medium mb-2 dark:text-gray-200 text-gray-700">Email Address</label>
+                <input id="contact-email" v-model="form.email" type="email" autocomplete="email" required class="input-field" />
               </div>
 
               <div>
-                <label class="block text-sm font-medium mb-2 dark:text-gray-200 text-gray-700">Subject</label>
-                <input v-model="form.subject" type="text" class="input-field" />
+                <label for="contact-subject" class="block text-sm font-medium mb-2 dark:text-gray-200 text-gray-700">Subject</label>
+                <input id="contact-subject" v-model="form.subject" type="text" required class="input-field" />
               </div>
 
               <div>
-                <label class="block text-sm font-medium mb-2 dark:text-gray-200 text-gray-700">Message</label>
-                <textarea v-model="form.message" rows="5" class="input-field"></textarea>
+                <label for="contact-message" class="block text-sm font-medium mb-2 dark:text-gray-200 text-gray-700">Message</label>
+                <textarea id="contact-message" v-model="form.message" rows="5" required class="input-field"></textarea>
               </div>
 
-              <button type="submit" class="btn-primary w-full">
+              <button type="submit" class="btn-primary w-full min-h-[44px]">
                 Send Message
               </button>
             </form>

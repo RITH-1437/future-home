@@ -179,11 +179,11 @@ const markAsResolved = (id: number) => {
     </div>
 
     <!-- Reply Modal -->
-    <div v-if="showReplyModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div v-if="showReplyModal" role="dialog" aria-modal="true" aria-labelledby="reply-modal-title" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div class="card max-w-2xl w-full">
         <div class="flex justify-between items-center mb-6">
-          <h2 class="text-2xl font-bold">Reply to Message</h2>
-          <button @click="closeReplyModal" class="text-2xl hover:text-gray-600">×</button>
+          <h2 id="reply-modal-title" class="text-2xl font-bold">Reply to Message</h2>
+          <button type="button" @click="closeReplyModal" aria-label="Close reply modal" class="w-11 h-11 flex items-center justify-center rounded-full text-2xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300">×</button>
         </div>
 
         <div v-if="selectedMessage" class="space-y-4">
@@ -198,8 +198,9 @@ const markAsResolved = (id: number) => {
 
           <!-- Reply Input -->
           <div>
-            <label class="block text-sm font-medium mb-2">Your Reply</label>
+            <label for="reply-message-text" class="block text-sm font-medium mb-2">Your Reply</label>
             <textarea
+              id="reply-message-text"
               v-model="replyText"
               rows="6"
               class="input-field"
@@ -209,10 +210,10 @@ const markAsResolved = (id: number) => {
 
           <!-- Actions -->
           <div class="flex gap-3">
-            <button @click="sendReply" class="btn-primary flex-1" :disabled="!replyText.trim()">
+            <button type="button" @click="sendReply" class="btn-primary flex-1 min-h-[44px]" :disabled="!replyText.trim()">
               Send Reply
             </button>
-            <button @click="closeReplyModal" class="btn-secondary flex-1">
+            <button type="button" @click="closeReplyModal" class="btn-secondary flex-1 min-h-[44px]">
               Cancel
             </button>
           </div>

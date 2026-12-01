@@ -150,16 +150,20 @@ const onModelError = (error: string) => {
                 
                 <!-- Navigation Arrows -->
                 <button
+                  type="button"
                   v-if="house.images && house.images.length > 1"
                   @click="prevImage"
-                  class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full"
+                  aria-label="Previous image"
+                  class="absolute left-3 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-11 h-11 flex items-center justify-center rounded-full transition-colors"
                 >
                   ←
                 </button>
                 <button
+                  type="button"
                   v-if="house.images && house.images.length > 1"
                   @click="nextImage"
-                  class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full"
+                  aria-label="Next image"
+                  class="absolute right-3 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-11 h-11 flex items-center justify-center rounded-full transition-colors"
                 >
                   →
                 </button>
@@ -184,12 +188,15 @@ const onModelError = (error: string) => {
                 <!-- Image Indicators -->
                 <div v-if="house.images && house.images.length > 1" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2">
                   <button
+                    type="button"
                     v-for="(_, index) in house.images"
                     :key="index"
                     @click="currentImageIndex = index"
+                    :aria-label="`View image ${index + 1} of ${house.images.length}`"
+                    :aria-current="currentImageIndex === index ? 'true' : undefined"
                     :class="[
-                      'w-2 h-2 rounded-full',
-                      currentImageIndex === index ? 'bg-white' : 'bg-white/50'
+                      'w-3 h-3 rounded-full transition-colors',
+                      currentImageIndex === index ? 'bg-white' : 'bg-white/50 hover:bg-white/80'
                     ]"
                   />
                 </div>

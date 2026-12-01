@@ -48,7 +48,7 @@ const handleRegister = async () => {
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-sky-900 px-4 py-12 relative overflow-hidden">
+  <main class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-sky-900 px-4 py-12 relative overflow-hidden">
     <!-- Background blobs -->
     <div class="absolute -top-40 -right-40 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -57,45 +57,47 @@ const handleRegister = async () => {
     <div class="max-w-md w-full relative z-10 animate-fade-in-up">
       <!-- Logo / Header -->
       <div class="text-center mb-8">
-        <RouterLink to="/" class="inline-flex items-center gap-2.5 mb-6">
-          <div class="w-12 h-12 bg-gradient-to-br from-sky-500 to-blue-700 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-900/40">
+        <RouterLink to="/" class="inline-flex items-center gap-2.5 mb-6 rounded-xl">
+          <div class="w-12 h-12 bg-gradient-to-br from-sky-500 to-blue-700 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-900/40" aria-hidden="true">
             <span class="text-2xl">🏠</span>
           </div>
           <span class="text-2xl font-extrabold bg-gradient-to-r from-sky-300 to-blue-300 bg-clip-text text-transparent tracking-tight">FUTURE HOME</span>
         </RouterLink>
         <h1 class="text-3xl font-extrabold text-white mb-2 tracking-tight">Create Account</h1>
-        <p class="text-slate-400">Join thousands of happy homeowners</p>
+        <p class="text-slate-300">Join thousands of happy homeowners</p>
       </div>
 
       <!-- Register Card -->
-      <div class="bg-white/10 dark:bg-gray-900/50 backdrop-blur-xl border border-white/15 rounded-3xl p-8 shadow-2xl shadow-black/40">
+      <div class="bg-white/10 dark:bg-gray-900/50 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/40">
         <form @submit.prevent="handleRegister" class="space-y-4">
           <!-- Error -->
-          <div v-if="error" class="flex items-center gap-3 bg-red-500/10 border border-red-500/30 text-red-300 px-4 py-3 rounded-xl text-sm">
-            <span>⚠️</span> {{ error }}
+          <div v-if="error" role="alert" class="flex items-center gap-3 bg-red-500/15 border border-red-400/40 text-red-200 px-4 py-3 rounded-xl text-sm">
+            <span aria-hidden="true">⚠️</span> {{ error }}
           </div>
 
           <!-- Name Row -->
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="firstName" class="block text-sm font-semibold text-slate-300 mb-2">First Name <span class="text-red-400">*</span></label>
+              <label for="firstName" class="block text-sm font-semibold text-slate-200 mb-2">First Name <span class="text-red-400">*</span></label>
               <input
                 id="firstName"
                 v-model="firstName"
                 type="text"
+                autocomplete="given-name"
                 required
-                class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-400 transition-all duration-200 text-sm backdrop-blur-sm"
+                class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition-all duration-200 text-sm backdrop-blur-sm"
                 placeholder="John"
               />
             </div>
             <div>
-              <label for="lastName" class="block text-sm font-semibold text-slate-300 mb-2">Last Name <span class="text-red-400">*</span></label>
+              <label for="lastName" class="block text-sm font-semibold text-slate-200 mb-2">Last Name <span class="text-red-400">*</span></label>
               <input
                 id="lastName"
                 v-model="lastName"
                 type="text"
+                autocomplete="family-name"
                 required
-                class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-400 transition-all duration-200 text-sm backdrop-blur-sm"
+                class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition-all duration-200 text-sm backdrop-blur-sm"
                 placeholder="Doe"
               />
             </div>
@@ -183,8 +185,8 @@ const handleRegister = async () => {
 
       <!-- Back home -->
       <div class="text-center mt-6">
-        <RouterLink to="/" class="text-slate-500 hover:text-slate-400 text-sm transition-colors">← Back to Home</RouterLink>
+        <RouterLink to="/" class="text-slate-300 hover:text-white text-sm transition-colors">← Back to Home</RouterLink>
       </div>
     </div>
-  </div>
+  </main>
 </template>

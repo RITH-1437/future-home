@@ -87,7 +87,7 @@ const handleCheckout = async () => {
                     value="installment"
                     class="peer sr-only"
                   />
-                  <div class="card cursor-pointer border-2 peer-checked:border-primary-600 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20">
+                  <div class="card cursor-pointer border-2 peer-checked:border-primary-600 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500 peer-focus-visible:ring-offset-2">
                     <div class="flex items-start justify-between">
                       <div>
                         <h3 class="font-bold text-lg mb-1">💳 Installment Plan (Recommended)</h3>
@@ -100,7 +100,7 @@ const handleCheckout = async () => {
                           <div><span class="font-semibold">Remaining:</span> {{ formatPrice(remainingAmount) }}</div>
                         </div>
                       </div>
-                      <div class="text-2xl">
+                      <div class="text-2xl" aria-hidden="true">
                         <span v-if="paymentOption === 'installment'" class="text-primary-600">✓</span>
                       </div>
                     </div>
@@ -115,7 +115,7 @@ const handleCheckout = async () => {
                     value="full"
                     class="peer sr-only"
                   />
-                  <div class="card cursor-pointer border-2 peer-checked:border-primary-600 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20">
+                  <div class="card cursor-pointer border-2 peer-checked:border-primary-600 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/20 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500 peer-focus-visible:ring-offset-2">
                     <div class="flex items-start justify-between">
                       <div>
                         <h3 class="font-bold text-lg mb-1">💰 Full Payment</h3>
@@ -126,7 +126,7 @@ const handleCheckout = async () => {
                           <span class="font-semibold">Total:</span> {{ formatPrice(totalPrice) }}
                         </div>
                       </div>
-                      <div class="text-2xl">
+                      <div class="text-2xl" aria-hidden="true">
                         <span v-if="paymentOption === 'full'" class="text-primary-600">✓</span>
                       </div>
                     </div>
@@ -141,24 +141,24 @@ const handleCheckout = async () => {
               
               <div class="space-y-4">
                 <div>
-                  <label class="block text-sm font-medium mb-2">Card Number</label>
-                  <input type="text" placeholder="1234 5678 9012 3456" class="input-field" />
+                  <label for="checkout-card-number" class="block text-sm font-medium mb-2">Card Number</label>
+                  <input id="checkout-card-number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" class="input-field" />
                 </div>
                 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label class="block text-sm font-medium mb-2">Expiry Date</label>
-                    <input type="text" placeholder="MM/YY" class="input-field" />
+                    <label for="checkout-expiry" class="block text-sm font-medium mb-2">Expiry Date</label>
+                    <input id="checkout-expiry" type="text" autocomplete="cc-exp" placeholder="MM/YY" class="input-field" />
                   </div>
                   <div>
-                    <label class="block text-sm font-medium mb-2">CVV</label>
-                    <input type="text" placeholder="123" class="input-field" />
+                    <label for="checkout-cvv" class="block text-sm font-medium mb-2">CVV</label>
+                    <input id="checkout-cvv" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="123" class="input-field" />
                   </div>
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium mb-2">Cardholder Name</label>
-                  <input type="text" placeholder="John Doe" class="input-field" />
+                  <label for="checkout-cardholder" class="block text-sm font-medium mb-2">Cardholder Name</label>
+                  <input id="checkout-cardholder" type="text" autocomplete="cc-name" placeholder="John Doe" class="input-field" />
                 </div>
               </div>
             </div>

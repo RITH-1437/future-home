@@ -156,38 +156,38 @@ const getStatusColor = (status: string) => {
     </div>
 
     <!-- Add/Edit Modal (Placeholder for UI) -->
-    <div v-if="showAddModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 overflow-y-auto">
+    <div v-if="showAddModal" role="dialog" aria-modal="true" aria-labelledby="house-modal-title" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 overflow-y-auto">
       <div class="card max-w-2xl w-full my-8 bg-white dark:bg-gray-900 shadow-2xl animate-fade-in-up">
         <div class="flex justify-between items-center mb-6">
-          <h2 class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ editingHouse ? 'Edit House' : 'Add New House' }}</h2>
-          <button @click="closeModal" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 flex items-center justify-center text-gray-600 transition-colors">✕</button>
+          <h2 id="house-modal-title" class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ editingHouse ? 'Edit House' : 'Add New House' }}</h2>
+          <button type="button" @click="closeModal" aria-label="Close modal" class="w-11 h-11 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 transition-colors">✕</button>
         </div>
 
         <form @submit.prevent="closeModal" class="space-y-4">
-          <div class="grid grid-cols-2 gap-4">
-            <div class="col-span-2">
-              <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Title</label>
-              <input type="text" class="input-field" placeholder="Modern Villa" required />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="house-title" class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Title</label>
+              <input id="house-title" type="text" class="input-field" placeholder="Modern Villa" required />
             </div>
 
-            <div class="col-span-2">
-              <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Description</label>
-              <textarea rows="3" class="input-field" placeholder="Describe the property..." required></textarea>
-            </div>
-
-            <div>
-              <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Base Price ($)</label>
-              <input type="number" class="input-field" placeholder="450000" required />
+            <div class="sm:col-span-2">
+              <label for="house-description" class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Description</label>
+              <textarea id="house-description" rows="3" class="input-field" placeholder="Describe the property..." required></textarea>
             </div>
 
             <div>
-              <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Size (sqft)</label>
-              <input type="number" class="input-field" placeholder="2500" required />
+              <label for="house-price" class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Base Price ($)</label>
+              <input id="house-price" type="number" class="input-field" placeholder="450000" required />
             </div>
 
             <div>
-              <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Property Type</label>
-              <select class="input-field" required>
+              <label for="house-size" class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Size (sqft)</label>
+              <input id="house-size" type="number" class="input-field" placeholder="2500" required />
+            </div>
+
+            <div>
+              <label for="house-type" class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Property Type</label>
+              <select id="house-type" class="input-field" required>
                 <option value="VILLA">Villa</option>
                 <option value="CONDO">Condo</option>
                 <option value="TOWNHOUSE">Townhouse</option>
@@ -196,8 +196,8 @@ const getStatusColor = (status: string) => {
             </div>
 
             <div>
-              <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Status</label>
-              <select class="input-field" required>
+              <label for="house-status" class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Status</label>
+              <select id="house-status" class="input-field" required>
                 <option value="AVAILABLE">Available</option>
                 <option value="PENDING">Pending</option>
                 <option value="SOLD">Sold</option>
@@ -206,13 +206,13 @@ const getStatusColor = (status: string) => {
             </div>
 
             <div>
-              <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">City</label>
-              <input type="text" class="input-field" placeholder="City" required />
+              <label for="house-city" class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">City</label>
+              <input id="house-city" type="text" class="input-field" placeholder="City" required />
             </div>
 
             <div>
-              <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">State</label>
-              <input type="text" class="input-field" placeholder="State" required />
+              <label for="house-state" class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">State</label>
+              <input id="house-state" type="text" class="input-field" placeholder="State" required />
             </div>
           </div>
 

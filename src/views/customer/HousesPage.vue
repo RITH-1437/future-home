@@ -87,8 +87,10 @@ const clearFilters = () => {
         <div class="card mb-6 shadow-sm">
           <div class="flex flex-col md:flex-row gap-3">
             <div class="flex-1 relative">
-              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+              <label for="house-search" class="sr-only">Search properties by title or location</label>
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" aria-hidden="true">🔍</span>
               <input
+                id="house-search"
                 v-model="searchKeyword"
                 type="text"
                 placeholder="Search by title, location..."
@@ -96,35 +98,38 @@ const clearFilters = () => {
               />
             </div>
             <button
+              type="button"
               @click="showFilters = !showFilters"
-              class="btn-secondary"
+              class="btn-secondary min-h-[44px]"
+              :aria-expanded="showFilters"
+              aria-controls="advanced-filters"
             >
               <span>{{ showFilters ? '✕ Hide Filters' : '⚙️ Filters' }}</span>
             </button>
           </div>
 
           <!-- Advanced Filters -->
-          <div v-if="showFilters" class="mt-5 pt-5 border-t border-gray-100 dark:border-gray-800">
+          <div id="advanced-filters" v-if="showFilters" class="mt-5 pt-5 border-t border-gray-100 dark:border-gray-800">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Min Price</label>
-                <input v-model.number="minPrice" type="number" placeholder="$0" class="input-field" />
+                <label for="filter-min-price" class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Min Price</label>
+                <input id="filter-min-price" v-model.number="minPrice" type="number" placeholder="$0" class="input-field" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Max Price</label>
-                <input v-model.number="maxPrice" type="number" placeholder="$1,000,000+" class="input-field" />
+                <label for="filter-max-price" class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Max Price</label>
+                <input id="filter-max-price" v-model.number="maxPrice" type="number" placeholder="$1,000,000+" class="input-field" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Min Size (sqm)</label>
-                <input v-model.number="minSize" type="number" placeholder="0" class="input-field" />
+                <label for="filter-min-size" class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Min Size (sqm)</label>
+                <input id="filter-min-size" v-model.number="minSize" type="number" placeholder="0" class="input-field" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Max Size (sqm)</label>
-                <input v-model.number="maxSize" type="number" placeholder="1000+" class="input-field" />
+                <label for="filter-max-size" class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Max Size (sqm)</label>
+                <input id="filter-max-size" v-model.number="maxSize" type="number" placeholder="1000+" class="input-field" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Property Type</label>
-                <select v-model="selectedType" class="input-field">
+                <label for="filter-property-type" class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Property Type</label>
+                <select id="filter-property-type" v-model="selectedType" class="input-field">
                   <option value="all">All Types</option>
                   <option value="villa">Villa</option>
                   <option value="condo">Condo</option>
@@ -133,7 +138,7 @@ const clearFilters = () => {
                 </select>
               </div>
               <div class="flex items-end">
-                <button @click="clearFilters" class="btn-secondary w-full">
+                <button type="button" @click="clearFilters" class="btn-secondary w-full min-h-[44px]">
                   ✕ Clear All Filters
                 </button>
               </div>

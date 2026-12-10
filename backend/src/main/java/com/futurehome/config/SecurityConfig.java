@@ -86,6 +86,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints
                 .requestMatchers(HttpMethod.POST, "/auth/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/houses/my-houses").authenticated()
                 .requestMatchers(HttpMethod.GET, "/houses/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/customizations/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/info").permitAll()
@@ -101,7 +102,9 @@ public class SecurityConfig {
                 
                 // Admin endpoints
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST, "/houses").hasRole("ADMIN")
+                // Customers must be able to save their own house customizations
+                .requestMatchers(HttpMethod.POST, "/houses/*/customizations").hasAnyRole("CUSTOMER", "ADMIN")
+                .requestMatchers(HttpMethod.POST, "/houses/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/houses/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/houses/**").hasRole("ADMIN")
                 

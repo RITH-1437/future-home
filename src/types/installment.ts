@@ -23,7 +23,7 @@ export interface Payment {
 
 export interface InstallmentRequest {
   houseId: number
-  customizationId: number
+  customizationId?: number
   downPayment: number
   totalAmount: number
 }

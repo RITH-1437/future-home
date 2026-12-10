@@ -36,7 +36,7 @@ const handleCheckout = async () => {
       // Create installment
       const result = await installmentStore.createInstallment({
         houseId: parseInt(route.params.id as string),
-        customizationId: customizationStore.currentCustomization?.id || Date.now(),
+        customizationId: customizationStore.currentCustomization?.id,
         downPayment: downPayment.value,
         totalAmount: totalPrice.value
       })

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { Customization, SelectedFeature, CustomizationSummary } from '@/types/customization'
 import type { Feature } from '@/types/house'
+import { customizationService } from '@/services/customizationService'
 
 export const useCustomizationStore = defineStore('customization', () => {
   const currentCustomization = ref<Customization | null>(null)
@@ -77,15 +78,33 @@ export const useCustomizationStore = defineStore('customization', () => {
   }
 
   const saveCustomization = async (userId: number, houseId: number) => {
-    // TODO: Call API to save customization
+    const customizationState = {
+      basePrice: basePrice.value,
+      features: selectedFeatures.value.map(({ feature, quantity }) => ({
+        id: feature.id,
+        name: feature.name,
+        price: feature.price,
+        quantity
+      }))
+    }
+
+    const saved = await customizationService.saveCustomization({
+      houseId,
+      name: `Customization ${new Date().toLocaleString()}`,
+      customizationState,
+      changeHistory: [],
+      totalCost: totalPrice.value
+    })
+
     const customization: Customization = {
-      id: Date.now(),
+      id: saved.id,
       userId,
       houseId,
-      selectedFeatures: selectedFeatures.value,
-      totalPrice: totalPrice.value,
-      createdAt: new Date().toISOString()
+      selectedFeatures: selectedFeatures.value.map(sf => ({ ...sf })),
+      totalPrice: saved.totalCost ?? totalPrice.value,
+      createdAt: saved.createdAt ? new Date(saved.createdAt).toISOString() : new Date().toISOString()
     }
+
     currentCustomization.value = customization
     return customization
   }

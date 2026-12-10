@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { Installment, Payment, InstallmentRequest } from '@/types/installment'
+import { installmentService } from '@/services/installmentService'
 
 export const useInstallmentStore = defineStore('installment', () => {
   const installments = ref<Installment[]>([])
@@ -11,83 +12,66 @@ export const useInstallmentStore = defineStore('installment', () => {
   const createInstallment = async (request: InstallmentRequest) => {
     isLoading.value = true
     try {
-      // TODO: Replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 1000))
-
-      const remainingAmount = request.totalAmount - request.downPayment
-      const monthlyDue = remainingAmount * 0.02 // 2% monthly
-
-      const installment: Installment = {
-        id: Date.now(),
-        userId: 1, // Mock user ID
-        houseId: request.houseId,
-        customizationId: request.customizationId,
-        totalAmount: request.totalAmount,
-        paidAmount: request.downPayment,
-        remainingAmount,
-        monthlyDue,
-        expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year from now
-        status: 'pending',
-        createdAt: new Date().toISOString()
-      }
-
-      installments.value.push(installment)
+      const installment = await installmentService.createInstallment(request)
+      installments.value.unshift(installment)
       currentInstallment.value = installment
-
       return { success: true, installment }
-    } catch (error) {
-      return { success: false, error: 'Failed to create installment' }
+    } catch (error: any) {
+      return {
+        success: false,
+        error: error?.response?.data?.error || error?.message || 'Failed to create installment'
+      }
     } finally {
       isLoading.value = false
     }
   }
 
-  const fetchUserInstallments = async (userId: number) => {
+  const fetchUserInstallments = async (_userId: number) => {
     isLoading.value = true
     try {
-      // TODO: Replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 500))
-      // Filter mock data by userId
-      return installments.value.filter(i => i.userId === userId)
+      const result = await installmentService.getUserInstallments()
+      installments.value = result
+      return result
+    } catch (error) {
+      installments.value = []
+      return []
     } finally {
       isLoading.value = false
     }
   }
 
-  const makePayment = async (installmentId: number, amount: number) => {
+  const makePayment = async (installmentId: number, amount: number, method = 'credit_card') => {
     isLoading.value = true
     try {
-      // TODO: Replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      const result = await installmentService.makePayment(installmentId, amount, method)
 
-      const payment: Payment = {
-        id: Date.now(),
-        installmentId,
-        amount,
-        paymentDate: new Date().toISOString(),
-        method: 'credit_card',
-        status: 'success'
+      const index = installments.value.findIndex(i => i.id === installmentId)
+      if (index !== -1) {
+        installments.value[index] = result.installment
+      }
+      if (currentInstallment.value?.id === installmentId) {
+        currentInstallment.value = result.installment
       }
 
-      payments.value.push(payment)
-
-      // Update installment
-      const installment = installments.value.find(i => i.id === installmentId)
-      if (installment) {
-        installment.paidAmount += amount
-        installment.remainingAmount -= amount
-        
-        if (installment.remainingAmount <= 0) {
-          installment.status = 'completed'
-        }
+      payments.value.push(result.payment)
+      return { success: true, payment: result.payment }
+    } catch (error: any) {
+      return {
+        success: false,
+        error: error?.response?.data?.error || error?.message || 'Payment failed'
       }
-
-      return { success: true, payment }
-    } catch (error) {
-      return { success: false, error: 'Payment failed' }
     } finally {
       isLoading.value = false
     }
+  }
+
+  const fetchPaymentHistory = async (installmentId: number) => {
+    const history = await installmentService.getPaymentHistory(installmentId)
+    payments.value = [
+      ...payments.value.filter(p => p.installmentId !== installmentId),
+      ...history
+    ]
+    return history
   }
 
   const getPaymentHistory = (installmentId: number) => {
@@ -102,6 +86,7 @@ export const useInstallmentStore = defineStore('installment', () => {
     createInstallment,
     fetchUserInstallments,
     makePayment,
+    fetchPaymentHistory,
     getPaymentHistory
   }
 })

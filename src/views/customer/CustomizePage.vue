@@ -88,9 +88,13 @@ const getFeatureQuantity = (featureId: number) => {
 }
 
 const proceedToCheckout = async () => {
-  if (authStore.user) {
-    await customizationStore.saveCustomization(authStore.user.id, house.value!.id)
-    router.push(`/houses/${house.value!.id}/checkout`)
+  if (authStore.user && house.value) {
+    try {
+      await customizationStore.saveCustomization(authStore.user.id, house.value.id)
+      router.push(`/houses/${house.value.id}/checkout`)
+    } catch {
+      alert('Unable to save your customization. Please sign in and try again.')
+    }
   }
 }
 

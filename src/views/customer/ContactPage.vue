@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import MainLayout from '@/components/layouts/MainLayout.vue'
+import { messagesAPI } from '@/api/messages'
 
 const form = ref({
   name: '',
@@ -12,6 +13,7 @@ const form = ref({
 
 const success = ref(false)
 const error = ref('')
+const sending = ref(false)
 
 const handleSubmit = async () => {
   error.value = ''
@@ -22,11 +24,26 @@ const handleSubmit = async () => {
     return
   }
 
-  // TODO: Send to API
-  await new Promise(resolve => setTimeout(resolve, 1000))
-  
-  success.value = true
-  form.value = { name: '', email: '', subject: '', message: '' }
+  sending.value = true
+
+  try {
+    await messagesAPI.createMessage({
+      senderName: form.value.name.trim(),
+      senderEmail: form.value.email.trim(),
+      subject: form.value.subject.trim(),
+      content: form.value.message.trim()
+    })
+
+    success.value = true
+    form.value = { name: '', email: '', subject: '', message: '' }
+  } catch (err: any) {
+    error.value =
+      err.response?.data?.error ||
+      err.response?.data?.message ||
+      'Failed to send your message. Please try again.'
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 
@@ -83,8 +100,8 @@ const handleSubmit = async () => {
                 <textarea id="contact-message" v-model="form.message" rows="5" required class="input-field"></textarea>
               </div>
 
-              <button type="submit" class="btn-primary w-full min-h-[44px]">
-                Send Message
+              <button type="submit" class="btn-primary w-full min-h-[44px]" :disabled="sending" :aria-busy="sending">
+                {{ sending ? 'Sending...' : 'Send Message' }}
               </button>
             </form>
           </div>

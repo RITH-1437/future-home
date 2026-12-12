@@ -94,10 +94,12 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 
+                // Public contact form
+                .requestMatchers(HttpMethod.POST, "/messages").permitAll()
+
                 // Customer endpoints
                 .requestMatchers(HttpMethod.POST, "/purchases/**").hasRole("CUSTOMER")
                 .requestMatchers(HttpMethod.GET, "/purchases/my/**").hasRole("CUSTOMER")
-                .requestMatchers(HttpMethod.POST, "/messages").hasRole("CUSTOMER")
                 .requestMatchers(HttpMethod.GET, "/profile/**").hasAnyRole("CUSTOMER", "ADMIN")
                 
                 // Admin endpoints

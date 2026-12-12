@@ -1,45 +1,48 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import AdminLayout from '@/components/layouts/AdminLayout.vue'
+import { messagesAPI } from '@/api/messages'
 import type { Message } from '@/types/message'
 
-const messages = ref<Message[]>([
-  {
-    id: 1,
-    senderId: 1,
-    senderName: 'John Doe',
-    subject: 'Question about Modern Villa',
-    content: 'Hi, I am interested in the Modern Villa with Pool. Can you tell me more about the financing options?',
-    status: 'pending',
-    houseId: 1,
-    createdAt: '2026-02-23T10:30:00',
-  },
-  {
-    id: 2,
-    senderId: 2,
-    senderName: 'Jane Smith',
-    subject: 'Location inquiry',
-    content: 'Is the Luxury Penthouse close to downtown? What about parking options?',
-    status: 'pending',
-    houseId: 2,
-    createdAt: '2026-02-22T14:20:00',
-  },
-  {
-    id: 3,
-    senderId: 3,
-    senderName: 'Bob Johnson',
-    subject: 'Thank you',
-    content: 'Thank you for the quick response! I am very happy with my purchase.',
-    status: 'resolved',
-    createdAt: '2026-02-20T09:15:00',
-    reply: 'You are welcome! Enjoy your new home!',
-    repliedAt: '2026-02-20T10:00:00'
-  }
-])
-
+const messages = ref<Message[]>([])
+const loading = ref(true)
+const error = ref('')
+const replyError = ref('')
 const selectedMessage = ref<Message | null>(null)
 const showReplyModal = ref(false)
 const replyText = ref('')
+const savingReply = ref(false)
+const resolvingId = ref<number | null>(null)
+
+const stats = computed(() => ({
+  total: messages.value.length,
+  pending: messages.value.filter(m => m.status === 'pending').length,
+  replied: messages.value.filter(m => m.status === 'replied').length,
+  resolved: messages.value.filter(m => m.status === 'resolved').length
+}))
+
+const getApiErrorMessage = (err: any, fallback: string): string =>
+  err.response?.data?.error || err.response?.data?.message || fallback
+
+const loadMessages = async () => {
+  loading.value = true
+  error.value = ''
+
+  try {
+    messages.value = await messagesAPI.getMessages()
+  } catch (err: any) {
+    error.value = getApiErrorMessage(err, 'Failed to load messages.')
+  } finally {
+    loading.value = false
+  }
+}
+
+const replaceMessage = (updated: Message) => {
+  const index = messages.value.findIndex(message => message.id === updated.id)
+  if (index !== -1) {
+    messages.value[index] = updated
+  }
+}
 
 const formatDate = (date: string) => {
   return new Date(date).toLocaleDateString('en-US', {
@@ -63,6 +66,7 @@ const getStatusColor = (status: string) => {
 const openReplyModal = (message: Message) => {
   selectedMessage.value = message
   replyText.value = message.reply || ''
+  replyError.value = ''
   showReplyModal.value = true
 }
 
@@ -70,26 +74,45 @@ const closeReplyModal = () => {
   showReplyModal.value = false
   selectedMessage.value = null
   replyText.value = ''
+  replyError.value = ''
 }
 
-const sendReply = () => {
-  if (!selectedMessage.value || !replyText.value.trim()) return
+const sendReply = async () => {
+  if (!selectedMessage.value || !replyText.value.trim() || savingReply.value) return
 
-  selectedMessage.value.reply = replyText.value
-  selectedMessage.value.status = 'replied'
-  selectedMessage.value.repliedAt = new Date().toISOString()
-  
-  alert('Reply sent!')
-  closeReplyModal()
-}
+  savingReply.value = true
+  replyError.value = ''
 
-const markAsResolved = (id: number) => {
-  const message = messages.value.find(m => m.id === id)
-  if (message) {
-    message.status = 'resolved'
+  try {
+    const updated = await messagesAPI.replyToMessage(
+      selectedMessage.value.id,
+      replyText.value.trim()
+    )
+    replaceMessage(updated)
+    closeReplyModal()
+  } catch (err: any) {
+    replyError.value = getApiErrorMessage(err, 'Failed to send the reply.')
+  } finally {
+    savingReply.value = false
   }
 }
 
+const markAsResolved = async (id: number) => {
+  if (resolvingId.value !== null) return
+
+  resolvingId.value = id
+  error.value = ''
+
+  try {
+    replaceMessage(await messagesAPI.resolveMessage(id))
+  } catch (err: any) {
+    error.value = getApiErrorMessage(err, 'Failed to resolve the message.')
+  } finally {
+    resolvingId.value = null
+  }
+}
+
+onMounted(loadMessages)
 </script>
 
 <template>
@@ -100,28 +123,42 @@ const markAsResolved = (id: number) => {
         <p class="text-gray-600 dark:text-gray-400">Customer inquiries and communication</p>
       </div>
 
+      <!-- Error banner -->
+      <div
+        v-if="error"
+        role="alert"
+        class="mb-6 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg"
+      >
+        {{ error }}
+      </div>
+
       <!-- Stats -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
         <div class="card">
           <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Messages</p>
-          <p class="text-2xl font-bold">{{ messages.length }}</p>
+          <p class="text-2xl font-bold">{{ stats.total }}</p>
         </div>
         <div class="card">
           <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Pending</p>
-          <p class="text-2xl font-bold text-yellow-600">
-            {{ messages.filter(m => m.status === 'pending').length }}
-          </p>
+          <p class="text-2xl font-bold text-yellow-600">{{ stats.pending }}</p>
+        </div>
+        <div class="card">
+          <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Replied</p>
+          <p class="text-2xl font-bold text-blue-600">{{ stats.replied }}</p>
         </div>
         <div class="card">
           <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Resolved</p>
-          <p class="text-2xl font-bold text-green-600">
-            {{ messages.filter(m => m.status === 'resolved').length }}
-          </p>
+          <p class="text-2xl font-bold text-green-600">{{ stats.resolved }}</p>
         </div>
       </div>
 
+      <!-- Loading -->
+      <div v-if="loading" class="card text-center py-12 text-gray-600 dark:text-gray-400">
+        Loading messages...
+      </div>
+
       <!-- Messages List -->
-      <div class="space-y-4">
+      <div v-else class="space-y-4">
         <div v-for="message in messages" :key="message.id" class="card">
           <div class="flex items-start justify-between mb-4">
             <div class="flex-1">
@@ -133,7 +170,7 @@ const markAsResolved = (id: number) => {
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
                 <span class="font-semibold">From:</span> {{ message.senderName }}
-                <span class="mx-2">•</span>
+                <span class="mx-2">&lt;{{ message.senderEmail }}&gt;</span>
                 <span>{{ formatDate(message.createdAt) }}</span>
               </div>
             </div>
@@ -147,7 +184,7 @@ const markAsResolved = (id: number) => {
           <!-- Reply (if exists) -->
           <div v-if="message.reply" class="bg-blue-50 dark:bg-blue-900/30 rounded-lg p-4 mb-4 border-l-4 border-blue-500">
             <div class="text-sm text-blue-800 dark:text-blue-400 font-semibold mb-2">
-              Your Reply • {{ formatDate(message.repliedAt!) }}
+              Your Reply &middot; {{ formatDate(message.repliedAt!) }}
             </div>
             <p class="text-gray-700 dark:text-gray-300">{{ message.reply }}</p>
           </div>
@@ -161,16 +198,17 @@ const markAsResolved = (id: number) => {
               v-if="message.status !== 'resolved'"
               @click="markAsResolved(message.id)"
               class="btn-secondary flex-1"
+              :disabled="resolvingId === message.id"
             >
-              Mark as Resolved
+              {{ resolvingId === message.id ? 'Resolving...' : 'Mark as Resolved' }}
             </button>
           </div>
         </div>
       </div>
 
       <!-- No Messages -->
-      <div v-if="messages.length === 0" class="text-center py-12">
-        <div class="text-6xl mb-4">✉️</div>
+      <div v-if="!loading && messages.length === 0" class="text-center py-12">
+        <div class="text-6xl mb-4">&#128233;</div>
         <h3 class="text-2xl font-bold mb-2">No Messages</h3>
         <p class="text-gray-600 dark:text-gray-400">
           You don't have any messages yet
@@ -183,7 +221,7 @@ const markAsResolved = (id: number) => {
       <div class="card max-w-2xl w-full">
         <div class="flex justify-between items-center mb-6">
           <h2 id="reply-modal-title" class="text-2xl font-bold">Reply to Message</h2>
-          <button type="button" @click="closeReplyModal" aria-label="Close reply modal" class="w-11 h-11 flex items-center justify-center rounded-full text-2xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300">×</button>
+          <button type="button" @click="closeReplyModal" aria-label="Close reply modal" class="w-11 h-11 flex items-center justify-center rounded-full text-2xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300">x</button>
         </div>
 
         <div v-if="selectedMessage" class="space-y-4">
@@ -191,9 +229,18 @@ const markAsResolved = (id: number) => {
           <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
             <div class="text-sm font-semibold mb-2">Original Message:</div>
             <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
-              {{ selectedMessage.senderName }} • {{ formatDate(selectedMessage.createdAt) }}
+              {{ selectedMessage.senderName }} &lt;{{ selectedMessage.senderEmail }}&gt; &middot; {{ formatDate(selectedMessage.createdAt) }}
             </div>
             <p class="text-gray-700 dark:text-gray-300">{{ selectedMessage.content }}</p>
+          </div>
+
+          <!-- Reply Error -->
+          <div
+            v-if="replyError"
+            role="alert"
+            class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg"
+          >
+            {{ replyError }}
           </div>
 
           <!-- Reply Input -->
@@ -210,8 +257,8 @@ const markAsResolved = (id: number) => {
 
           <!-- Actions -->
           <div class="flex gap-3">
-            <button type="button" @click="sendReply" class="btn-primary flex-1 min-h-[44px]" :disabled="!replyText.trim()">
-              Send Reply
+            <button type="button" @click="sendReply" class="btn-primary flex-1 min-h-[44px]" :disabled="savingReply || !replyText.trim()">
+              {{ savingReply ? 'Sending...' : 'Send Reply' }}
             </button>
             <button type="button" @click="closeReplyModal" class="btn-secondary flex-1 min-h-[44px]">
               Cancel

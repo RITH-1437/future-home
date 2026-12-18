@@ -122,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import * as THREE from 'three'
 // Import loaders and controls from Three.js examples
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'

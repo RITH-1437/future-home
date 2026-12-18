@@ -4,6 +4,7 @@ import com.futurehome.dto.CreateHouseRequest;
 import com.futurehome.dto.UpdateHouseRequest;
 import com.futurehome.entity.House;
 import com.futurehome.entity.HouseImage;
+import com.futurehome.entity.User;
 import com.futurehome.service.HouseService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -31,6 +32,17 @@ public class HouseController {
     @Autowired
     private HouseService houseService;
 
+    private Long extractUserId(Authentication authentication) {
+        if (authentication == null) {
+            throw new IllegalStateException("Authentication required");
+        }
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof User user) {
+            return user.getId();
+        }
+        return Long.parseLong(authentication.getName());
+    }
+
     /**
      * Create a new house listing
      */
@@ -40,7 +52,7 @@ public class HouseController {
             Authentication authentication) {
         
         try {
-            Long userId = Long.parseLong(authentication.getName());
+            Long userId = extractUserId(authentication);
             House house = houseService.createHouse(request, userId);
             
             Map<String, Object> response = new HashMap<>();
@@ -66,7 +78,7 @@ public class HouseController {
             Authentication authentication) {
         
         try {
-            Long userId = Long.parseLong(authentication.getName());
+            Long userId = extractUserId(authentication);
             House house = houseService.updateHouse(houseId, request, userId);
             
             Map<String, Object> response = new HashMap<>();
@@ -308,7 +320,7 @@ public class HouseController {
             Authentication authentication) {
         
         try {
-            Long userId = Long.parseLong(authentication.getName());
+            Long userId = extractUserId(authentication);
             Page<House> houses = houseService.getUserHouses(userId, page, size, sort, direction);
             
             Map<String, Object> response = new HashMap<>();
@@ -432,7 +444,7 @@ public class HouseController {
             Authentication authentication) {
         
         try {
-            Long userId = Long.parseLong(authentication.getName());
+            Long userId = extractUserId(authentication);
             House house = houseService.toggleFeatured(houseId, userId);
             
             Map<String, Object> response = new HashMap<>();
@@ -467,7 +479,7 @@ public class HouseController {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
             }
             
-            Long userId = Long.parseLong(authentication.getName());
+            Long userId = extractUserId(authentication);
             House house = houseService.changeStatus(houseId, houseStatus, userId);
             
             Map<String, Object> response = new HashMap<>();
@@ -492,7 +504,7 @@ public class HouseController {
             Authentication authentication) {
         
         try {
-            Long userId = Long.parseLong(authentication.getName());
+            Long userId = extractUserId(authentication);
             houseService.deleteHouse(houseId, userId);
             
             Map<String, Object> response = new HashMap<>();
@@ -553,7 +565,7 @@ public class HouseController {
                 }
             }
             
-            Long userId = Long.parseLong(authentication.getName());
+            Long userId = extractUserId(authentication);
             HouseImage houseImage = houseService.addHouseImage(houseId, imageUrl, altText, imgType, roomType, userId);
             
             Map<String, Object> response = new HashMap<>();
@@ -579,7 +591,7 @@ public class HouseController {
             Authentication authentication) {
         
         try {
-            Long userId = Long.parseLong(authentication.getName());
+            Long userId = extractUserId(authentication);
             HouseImage houseImage = houseService.setPrimaryImage(imageId, userId);
             
             Map<String, Object> response = new HashMap<>();
@@ -605,7 +617,7 @@ public class HouseController {
             Authentication authentication) {
         
         try {
-            Long userId = Long.parseLong(authentication.getName());
+            Long userId = extractUserId(authentication);
             houseService.deleteHouseImage(imageId, userId);
             
             Map<String, Object> response = new HashMap<>();

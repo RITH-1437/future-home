@@ -26,10 +26,10 @@ public class ShareLinkServiceImpl implements ShareLinkService {
 
     @Override
     public ShareLinkResponse createShareLink(Long customizationId, Long userId, Integer expiresInDays) {
-        // Validate customization exists
+        // Validate customization exists and belongs to the requesting user
         Optional<Customization> customization = customizationRepository.findById(customizationId);
-        if (!customization.isPresent()) {
-            throw new RuntimeException("Customization not found with ID: " + customizationId);
+        if (customization.isEmpty() || !customization.get().getUserId().equals(userId)) {
+            return null;
         }
 
         // Generate unique share token

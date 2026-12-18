@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
@@ -23,6 +24,7 @@ import java.util.List;
  * Populates the database with sample data for testing
  */
 @Component
+@Profile({"development", "test"})
 @EnableTransactionManagement
 public class DataInitializer implements CommandLineRunner {
 
